@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <LinearLayout style="@style/The">
+
+            <TextView
+                android:id="@+id/txtXinChao"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/chu_chinh"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/txtVaiTro"
+                style="@style/ChuPhu"
+                android:layout_marginTop="2dp" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/The">
+
+            <TextView
+                style="@style/ChuPhu"
+                android:text="Điểm đánh giá trung bình của homestay" />
+
+            <TextView
+                android:id="@+id/txtDiemDanhGia"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textColor="@color/nhan_manh"
+                android:textSize="22sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/nhomKhachHang"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView style="@style/TieuDeMuc" android:text="Khách hàng" />
+
+            <Button
+                android:id="@+id/btnTimDatPhong"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Tìm và đặt phòng" />
+
+            <Button
+                android:id="@+id/btnDonCuaToi"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Đơn của tôi" />
+
+            <Button
+                android:id="@+id/btnTroLyAo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Hỏi trợ lý ảo" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/nhomNhanVien"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView style="@style/TieuDeMuc" android:text="Nhân viên" />
+
+            <Button
+                android:id="@+id/btnQuanLyDon"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Quản lý đơn" />
+
+            <Button
+                android:id="@+id/btnSoDoPhong"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Sơ đồ phòng" />
+
+            <Button
+                android:id="@+id/btnPhongDangO"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Phòng đang ở" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/nhomQuanLy"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView style="@style/TieuDeMuc" android:text="Quản lý" />
+
+            <Button
+                android:id="@+id/btnThongKe"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Thống kê doanh thu" />
+
+            <Button
+                android:id="@+id/btnDanhGiaKhach"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Đánh giá của khách" />
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/btnDangXuat"
+            style="@style/NutPhu"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="Đăng xuất" />
+    </LinearLayout>
+</ScrollView>

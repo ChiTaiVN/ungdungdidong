@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Homestay Góc nhỏ</string>
+    <string name="tieu_de_m01">Đăng nhập</string>
+    <string name="tieu_de_m02">Homestay Góc nhỏ</string>
+    <string name="tieu_de_m03">Tìm và đặt phòng</string>
+    <string name="tieu_de_m04">Đơn của tôi</string>
+    <string name="tieu_de_m05">Quản lý đơn</string>
+    <string name="tieu_de_m06">Sơ đồ phòng</string>
+    <string name="tieu_de_m07">Phòng đang ở</string>
+    <string name="tieu_de_m08">Hóa đơn</string>
+    <string name="tieu_de_payos">Thanh toán payOS</string>
+    <string name="tieu_de_chatbot">Trợ lý ảo</string>
+    <string name="tieu_de_m11">Thống kê doanh thu</string>
+    <string name="tieu_de_m12">Đánh giá của khách</string>
+</resources>

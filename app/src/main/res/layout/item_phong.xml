@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/The">
+
+    <TextView
+        android:id="@+id/txtSoPhong"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textColor="@color/chu_chinh"
+        android:textSize="18sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/txtLoaiPhong"
+        style="@style/ChuPhu" />
+
+    <TextView
+        android:id="@+id/txtTienPhong"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:textColor="@color/chu_chinh"
+        android:textSize="15sp" />
+
+    <Button
+        android:id="@+id/btnDat"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="end"
+        android:text="Đặt phòng này" />
+</LinearLayout>

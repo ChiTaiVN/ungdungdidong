@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <LinearLayout style="@style/The">
+
+            <TextView
+                style="@style/ChuPhu"
+                android:text="Tổng doanh thu" />
+
+            <TextView
+                android:id="@+id/txtTongDoanhThu"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textColor="@color/chinh"
+                android:textSize="24sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/txtSoHoaDon"
+                style="@style/ChuPhu"
+                android:layout_marginTop="2dp" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/The">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Doanh thu 7 ngày gần nhất"
+                android:textColor="@color/chu_chinh"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <com.gocnho.homestay.view.BieuDoCot
+                android:id="@+id/bieuDo"
+                android:layout_width="match_parent"
+                android:layout_height="220dp"
+                android:layout_marginTop="8dp" />
+
+            <TextView
+                style="@style/ChuPhu"
+                android:layout_marginTop="6dp"
+                android:text="Doanh thu = tiền phòng + dịch vụ + phí đền bù (đã gồm tiền cọc), tính theo ngày lập hóa đơn"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <TextView
+            style="@style/TieuDeMuc"
+            android:text="Hóa đơn đã thanh toán" />
+
+        <TextView
+            android:id="@+id/txtChuaCoHoaDon"
+            style="@style/ChuPhu"
+            android:text="Chưa có hóa đơn nào"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:id="@+id/dsHoaDon"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+    </LinearLayout>
+</ScrollView>

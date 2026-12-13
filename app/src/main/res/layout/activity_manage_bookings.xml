@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            style="@style/TieuDeMuc"
+            android:text="Đơn mới chờ xác nhận" />
+
+        <TextView
+            android:id="@+id/txtTrongChoXacNhan"
+            style="@style/ChuPhu"
+            android:layout_marginBottom="8dp"
+            android:text="Không có đơn mới."
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:id="@+id/layoutChoXacNhan"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+        <TextView
+            style="@style/TieuDeMuc"
+            android:layout_marginTop="16dp"
+            android:text="Nhận phòng hôm nay" />
+
+        <TextView
+            android:id="@+id/txtTrongNhanPhong"
+            style="@style/ChuPhu"
+            android:text="Hôm nay không có đơn nào cần nhận phòng."
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:id="@+id/layoutNhanPhong"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+    </LinearLayout>
+</ScrollView>

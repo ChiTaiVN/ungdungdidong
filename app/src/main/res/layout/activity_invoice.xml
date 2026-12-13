@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <LinearLayout style="@style/The">
+
+            <TextView
+                android:id="@+id/txtThongTinDon"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:lineSpacingExtra="2dp"
+                android:textColor="@color/chu_chinh" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/The">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/txtNhanTienPhong"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Tiền phòng" />
+
+                <TextView
+                    android:id="@+id/txtTienPhong"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/chu_chinh" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Tiền dịch vụ" />
+
+                <TextView
+                    android:id="@+id/txtTienDichVu"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/chu_chinh" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/txtDanhSachDichVu"
+                style="@style/ChuPhu"
+                android:layout_marginStart="12dp"
+                android:textSize="13sp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Phí đền bù (nếu hư hỏng)" />
+
+                <EditText
+                    android:id="@+id/edtPhiDenBu"
+                    android:layout_width="130dp"
+                    android:layout_height="wrap_content"
+                    android:gravity="end"
+                    android:hint="0"
+                    android:inputType="number"
+                    android:maxLength="9" />
+
+                <TextView
+                    android:id="@+id/txtPhiDenBu"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/chu_chinh"
+                    android:visibility="gone" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Trừ tiền cọc đã nhận" />
+
+                <TextView
+                    android:id="@+id/txtTienCoc"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/chu_chinh" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="12dp"
+                android:layout_marginBottom="12dp"
+                android:background="@color/vien" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Tổng phải thu"
+                    android:textColor="@color/chu_chinh"
+                    android:textSize="17sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/txtTongTien"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/chinh"
+                    android:textSize="22sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <TextView
+                style="@style/ChuPhu"
+                android:layout_marginTop="4dp"
+                android:text="Tổng = tiền phòng + tiền dịch vụ + phí đền bù - tiền cọc (nhỏ nhất là 0)"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/layoutThanhToan"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView style="@style/TieuDeMuc" android:text="Cách trả" />
+
+            <RadioGroup
+                android:id="@+id/rgPhuongThuc"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <RadioButton
+                    android:id="@+id/rbTienMat"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="24dp"
+                    android:checked="true"
+                    android:text="Tiền mặt" />
+
+                <RadioButton
+                    android:id="@+id/rbChuyenKhoan"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Chuyển khoản" />
+            </RadioGroup>
+
+            <Button
+                android:id="@+id/btnDaThuTien"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="Đã thu tiền" />
+
+            <Button
+                android:id="@+id/btnThuQuaPayOS"
+                style="@style/NutPhu"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Thu qua payOS (khách quét mã QR)" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/layoutDaThanhToan"
+            style="@style/The"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/txtThongTinHoaDon"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:lineSpacingExtra="2dp"
+                android:textColor="@color/chu_xanh" />
+
+            <Button
+                android:id="@+id/btnXong"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Xong" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

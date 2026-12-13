@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <LinearLayout style="@style/The">
+
+            <TextView
+                style="@style/ChuPhu"
+                android:text="Điểm đánh giá trung bình" />
+
+            <TextView
+                android:id="@+id/txtDiemTrungBinh"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textColor="@color/nhan_manh"
+                android:textSize="22sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/txtPhanBoSao"
+                style="@style/ChuPhu"
+                android:layout_marginTop="6dp"
+                android:lineSpacingExtra="2dp" />
+        </LinearLayout>
+
+        <TextView
+            style="@style/TieuDeMuc"
+            android:text="Nhận xét của khách" />
+
+        <TextView
+            android:id="@+id/txtChuaCoDanhGia"
+            style="@style/ChuPhu"
+            android:text="Chưa có đánh giá nào"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:id="@+id/dsDanhGia"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+    </LinearLayout>
+</ScrollView>

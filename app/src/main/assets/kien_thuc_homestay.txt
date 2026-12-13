@@ -1,0 +1,41 @@
+Giới thiệu chung về Homestay Góc nhỏ
+Homestay Góc nhỏ có 6 phòng, phục vụ tối đa 15 khách cùng lúc. Có 3 loại phòng: Tiêu chuẩn, Gia đình và VIP. Giờ nhận phòng từ 14:00, giờ trả phòng trước 12:00. Khách đặt phòng, theo dõi đơn, hủy đơn và đánh giá ngay trên app.
+
+Cách đặt phòng
+Đăng nhập bằng tài khoản khách hàng, chọn Đặt phòng. Chọn ngày nhận, ngày trả và số khách rồi bấm Tìm phòng trống. App chỉ hiện các phòng còn trống và đủ chỗ cho số khách. Chọn phòng, xem tiền phòng và tiền cọc rồi bấm Đặt phòng. Ngày nhận phòng không được trước hôm nay, ngày trả phòng phải sau ngày nhận phòng.
+
+Phòng trống và sức chứa
+Một phòng được xem là trống trong khoảng ngày khách chọn khi phòng đủ sức chứa và không có đơn nào khác còn hiệu lực trùng ngày. Đơn đã hủy hoặc đã trả phòng không giữ phòng nữa. Khách trả phòng ngày nào thì khách khác có thể nhận phòng đó ngay ngày hôm đó. App kiểm tra lại một lần nữa ngay lúc bấm Đặt phòng để hai người không đặt trùng một phòng.
+
+Tiền phòng và tiền cọc
+Tiền phòng bằng số đêm nhân giá một đêm của phòng. Tiền cọc bằng 30% tiền phòng. Ví dụ phòng 350.000 đ một đêm, ở 2 đêm thì tiền phòng 700.000 đ, tiền cọc 210.000 đ. Tiền cọc được trừ vào hóa đơn khi trả phòng.
+
+Trả tiền cọc và xác nhận đơn
+Đơn mới đặt ở trạng thái Chờ xác nhận. Có hai cách trả cọc. Cách 1: chuyển khoản cho homestay, nhân viên kiểm tra đã nhận tiền thì bấm xác nhận đơn. Cách 2: bấm Trả cọc qua payOS trong màn hình Đơn của tôi hoặc ngay sau khi đặt, quét mã QR bằng app ngân hàng; khi payOS báo đã nhận tiền thì đơn tự chuyển sang Đã xác nhận, không cần chờ nhân viên. Mã QR hết hạn sau 15 phút, hết hạn thì tạo lại.
+
+Các trạng thái của đơn đặt phòng
+Chờ xác nhận: vừa đặt, chưa nhận được tiền cọc. Đã xác nhận: homestay đã nhận cọc và giữ phòng. Đang ở: khách đã làm thủ tục nhận phòng. Đã trả phòng: khách đã thanh toán và rời đi. Đã hủy: khách tự hủy hoặc nhân viên từ chối đơn.
+
+Hủy đặt phòng và hoàn tiền cọc
+Khách chỉ hủy được đơn đang Chờ xác nhận hoặc Đã xác nhận, tức là trước khi nhận phòng. Đơn Đã xác nhận mà hủy trước 24 giờ so với 14:00 ngày nhận phòng (chậm nhất 14:00 ngày hôm trước) thì được hoàn 100% tiền cọc. Hủy muộn hơn mốc đó thì không được hoàn cọc. Đơn Chờ xác nhận chưa trả cọc nên khi hủy không có tiền hoàn. App báo trước số tiền được hoàn trước khi khách đồng ý hủy.
+
+Nhận phòng
+Khách đến homestay đúng ngày nhận phòng đã đặt, từ 14:00. Đơn phải ở trạng thái Đã xác nhận, nghĩa là đã trả cọc. Khách cần mang căn cước công dân hoặc hộ chiếu để nhân viên ghi giấy tờ. Số khách thực tế không được vượt sức chứa của phòng. Phòng phải được dọn xong mới giao cho khách. Nhân viên làm thủ tục nhận phòng trên app.
+
+Dịch vụ thêm trong thời gian ở
+Homestay có các dịch vụ: thuê xe máy, giặt ủi, bữa sáng, nước uống. Khách báo nhân viên khi muốn dùng, nhân viên ghi vào đơn. Dịch vụ chỉ được ghi khi khách đang ở. Giá tính theo bảng giá dịch vụ tại thời điểm sử dụng và được cộng vào hóa đơn lúc trả phòng.
+
+Trả phòng và thanh toán
+Khách trả phòng trước 12:00 ngày trả. Nhân viên kiểm tra phòng, nếu có hư hỏng thì nhập phí đền bù. Cách tính tiền khi trả phòng: tổng tiền phải trả bằng tiền phòng cộng tiền dịch vụ cộng phí đền bù trừ tiền cọc đã trả. Nếu kết quả âm thì tổng là 0 đ. Khách trả bằng tiền mặt, chuyển khoản, hoặc quét mã QR payOS do nhân viên mở trên app; trả qua payOS thì hóa đơn tự lưu khi payOS báo đã nhận tiền. Sau khi thanh toán, đơn chuyển sang Đã trả phòng.
+
+Thanh toán qua payOS
+payOS là cổng thanh toán bằng mã QR chuyển khoản ngân hàng. Cách trả bằng mã QR payOS: khách mở app ngân hàng bất kỳ, quét mã QR, kiểm tra số tiền và nội dung rồi xác nhận chuyển. App tự kiểm tra kết quả mỗi 3 giây. Dùng cho tiền cọc khi đặt phòng và cho tiền thanh toán khi trả phòng. Nếu đã chuyển tiền mà đơn chưa cập nhật, khách báo nhân viên để kiểm tra.
+
+Đánh giá sau khi ở
+Sau khi trả phòng, khách vào Đơn của tôi để đánh giá. Mỗi đơn chỉ được đánh giá một lần, chọn từ 1 đến 5 sao, nhận xét tối đa 1.000 ký tự. Điểm trung bình của homestay hiện ở màn hình chính.
+
+Tài khoản khách hàng
+Khách đăng ký tài khoản ở màn hình đăng nhập: nhập họ tên, số điện thoại, tên đăng nhập và mật khẩu ít nhất 6 ký tự. Tên đăng nhập không được trùng với người khác. Đăng ký xong thì đăng nhập để đặt phòng.
+
+Khi trợ lý không trả lời được
+Những câu hỏi không có trong thông tin của homestay (ví dụ yêu cầu đặc biệt, đổi phòng, giảm giá) thì khách liên hệ trực tiếp nhân viên homestay để được hỗ trợ.

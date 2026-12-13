@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="chinh">#00695C</color>
+    <color name="chinh_dam">#004D40</color>
+    <color name="nhan_manh">#FF8F00</color>
+    <color name="nen">#F4F6F5</color>
+    <color name="trang">#FFFFFF</color>
+    <color name="vien">#DADFDD</color>
+    <color name="chu_chinh">#212121</color>
+    <color name="chu_phu">#616161</color>
+
+    <color name="nen_xanh">#E8F5E9</color>
+    <color name="chu_xanh">#2E7D32</color>
+    <color name="nen_do">#FFEBEE</color>
+    <color name="chu_do">#C62828</color>
+    <color name="nen_vang">#FFF8E1</color>
+    <color name="chu_vang">#B26A00</color>
+</resources>

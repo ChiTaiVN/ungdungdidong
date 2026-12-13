@@ -1,0 +1,58 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Đọc key payOS, Gemini từ file local.properties (file này chỉ nằm trên máy, không đưa lên GitHub hay gửi cho ai)
+def cauHinhRieng = new Properties()
+def fileCauHinh = rootProject.file('local.properties')
+if (fileCauHinh.exists()) {
+    fileCauHinh.withInputStream { luongDoc -> cauHinhRieng.load(luongDoc) }
+}
+
+android {
+    namespace 'com.gocnho.homestay'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.gocnho.homestay"
+        minSdk 26          // Android 8.0 trở lên: dùng được java.time (LocalDate) cho ngày tháng
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+
+        // Đưa key vào lớp BuildConfig để code Java đọc được, ví dụ BuildConfig.PAYOS_API_KEY
+        buildConfigField "String", "PAYOS_CLIENT_ID", "\"${cauHinhRieng.getProperty('PAYOS_CLIENT_ID', '').trim()}\""
+        buildConfigField "String", "PAYOS_API_KEY", "\"${cauHinhRieng.getProperty('PAYOS_API_KEY', '').trim()}\""
+        buildConfigField "String", "PAYOS_CHECKSUM_KEY", "\"${cauHinhRieng.getProperty('PAYOS_CHECKSUM_KEY', '').trim()}\""
+        buildConfigField "long", "PAYOS_SO_TIEN_DEMO", "${cauHinhRieng.getProperty('PAYOS_SO_TIEN_DEMO', '0').trim()}L"
+        buildConfigField "String", "GEMINI_API_KEY", "\"${cauHinhRieng.getProperty('GEMINI_API_KEY', '').trim()}\""
+        buildConfigField "String", "GEMINI_MODEL", "\"${cauHinhRieng.getProperty('GEMINI_MODEL', 'gemini-3.8-flash').trim()}\""
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    // Ép mọi thư viện Kotlin (do appcompat kéo theo) dùng chung bản 1.8.22,
+    // tránh lỗi "Duplicate class kotlin..." khi build
+    implementation platform('org.jetbrains.kotlin:kotlin-bom:1.8.22')
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+
+    testImplementation 'junit:junit:4.13.2'
+    androidTestImplementation 'androidx.test.ext:junit:1.2.1'
+    androidTestImplementation 'androidx.test:runner:1.6.2'
+}
