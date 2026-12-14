@@ -28,6 +28,9 @@ android {
         buildConfigField "long", "PAYOS_SO_TIEN_DEMO", "${cauHinhRieng.getProperty('PAYOS_SO_TIEN_DEMO', '0').trim()}L"
         buildConfigField "String", "GEMINI_API_KEY", "\"${cauHinhRieng.getProperty('GEMINI_API_KEY', '').trim()}\""
         buildConfigField "String", "GEMINI_MODEL", "\"${cauHinhRieng.getProperty('GEMINI_MODEL', 'gemini-3.8-flash').trim()}\""
+        // Địa chỉ thư mục homestay_api trên XAMPP. 10.0.2.2 là máy tính đang chạy máy ảo Android.
+        // Điện thoại thật: ghi IP Wi-Fi của máy tính, ví dụ http://192.168.1.5/homestay_api. Để trống thì tắt đồng bộ.
+        buildConfigField "String", "MAY_CHU_URL", "\"${cauHinhRieng.getProperty('MAY_CHU_URL', 'http://10.0.2.2/homestay_api').trim()}\""
     }
 
     buildFeatures {

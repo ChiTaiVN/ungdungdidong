@@ -13,6 +13,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.gocnho.homestay.R;
 import com.gocnho.homestay.database.DatabaseHelper;
 import com.gocnho.homestay.model.NguoiDung;
+import com.gocnho.homestay.utils.DongBoHelper;
 import com.gocnho.homestay.utils.SessionManager;
 
 public class LoginActivity extends AppCompatActivity {
@@ -27,6 +28,7 @@ public class LoginActivity extends AppCompatActivity {
 
     private DatabaseHelper db;
     private SessionManager session;
+    private Button btnDangNhap;
 
     // Lần trước chưa đăng xuất thì vào thẳng trang chủ.
     @Override
@@ -44,7 +46,7 @@ public class LoginActivity extends AppCompatActivity {
 
         edtTenDangNhap = findViewById(R.id.edtTenDangNhap);
         edtMatKhau = findViewById(R.id.edtMatKhau);
-        Button btnDangNhap = findViewById(R.id.btnDangNhap);
+        btnDangNhap = findViewById(R.id.btnDangNhap);
         Button btnDangKy = findViewById(R.id.btnDangKy);
 
         btnDangNhap.setOnClickListener(v -> dangNhap());
@@ -64,6 +66,29 @@ public class LoginActivity extends AppCompatActivity {
             return;
         }
 
+        // Tải dữ liệu mới nhất từ máy chủ trước, để tài khoản tạo trên máy khác cũng đăng nhập được.
+        btnDangNhap.setEnabled(false);
+        taiVeRoiLam(() -> {
+            btnDangNhap.setEnabled(true);
+            kiemTraDangNhap(tenDangNhap, matKhau);
+        });
+    }
+
+    // Tải dữ liệu từ máy chủ ở luồng nền (không làm đứng màn hình), xong thì chạy tiepTheo trên luồng giao diện.
+    // Không kết nối được máy chủ thì báo và vẫn dùng dữ liệu trên máy.
+    private void taiVeRoiLam(Runnable tiepTheo) {
+        new Thread(() -> {
+            String loi = DongBoHelper.taiVe(this);
+            runOnUiThread(() -> {
+                if (loi != null) {
+                    Toast.makeText(this, loi, Toast.LENGTH_LONG).show();
+                }
+                tiepTheo.run();
+            });
+        }).start();
+    }
+
+    private void kiemTraDangNhap(String tenDangNhap, String matKhau) {
         NguoiDung nguoiDung = db.dangNhap(tenDangNhap, matKhau);
         if (nguoiDung == null) {
             if (db.tonTaiTenDangNhap(tenDangNhap)) {
@@ -133,6 +158,12 @@ public class LoginActivity extends AppCompatActivity {
             return;
         }
 
+        // Tải dữ liệu mới nhất trước để kiểm tra trùng tên đăng nhập với cả tài khoản tạo trên máy khác.
+        taiVeRoiLam(() -> luuTaiKhoan(hopThoai, hoTen, soDienThoai, tenDangNhap, matKhau));
+    }
+
+    private void luuTaiKhoan(AlertDialog hopThoai, String hoTen, String soDienThoai, String tenDangNhap,
+                             String matKhau) {
         try {
             db.dangKyKhachHang(hoTen, soDienThoai, tenDangNhap, matKhau);
         } catch (Exception e) {

@@ -6,11 +6,13 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.gocnho.homestay.R;
 import com.gocnho.homestay.database.DatabaseHelper;
+import com.gocnho.homestay.utils.DongBoHelper;
 import com.gocnho.homestay.utils.SessionManager;
 
 import java.util.Locale;
@@ -83,7 +85,25 @@ public class HomeActivity extends AppCompatActivity {
         super.onResume();
         if (db != null) {
             hienDiemDanhGia();
+            taiDuLieuMoi();
         }
+    }
+
+    // Mỗi lần về Trang chủ: tải dữ liệu mới nhất từ máy chủ ở luồng nền (máy khác có thể vừa đặt phòng,
+    // nhận phòng...), xong thì cập nhật lại điểm đánh giá. Mất kết nối thì im lặng, dùng dữ liệu trên máy.
+    private void taiDuLieuMoi() {
+        new Thread(() -> {
+            String loi = DongBoHelper.taiVe(this);
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+                hienDiemDanhGia();
+                if (loi != null && !loi.equals(DongBoHelper.LOI_MAT_KET_NOI)) {
+                    Toast.makeText(this, loi, Toast.LENGTH_LONG).show();
+                }
+            });
+        }).start();
     }
 
     // Chưa có đánh giá thì hiện chữ thay vì chia cho 0. Điểm viết dấu phẩy kiểu Việt Nam (4,5).

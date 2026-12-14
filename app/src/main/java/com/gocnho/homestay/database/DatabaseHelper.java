@@ -14,7 +14,12 @@ import com.gocnho.homestay.model.NguoiDung;
 import com.gocnho.homestay.model.Phong;
 import com.gocnho.homestay.model.SuDungDichVu;
 import com.gocnho.homestay.utils.DinhDang;
+import com.gocnho.homestay.utils.DongBoHelper;
 import com.gocnho.homestay.utils.LoiNghiepVu;
+
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -25,13 +30,97 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     // Phiên bản 2: thêm tài khoản quản lý (vai trò QUAN_LY).
     private static final int PHIEN_BAN = 2;
 
+    // 7 bảng được đồng bộ lên máy chủ, xếp bảng cha trước, bảng con sau (theo khóa ngoại).
+    private static final String[] CAC_BANG = {
+            "NguoiDung", "Phong", "DichVu", "DatPhong", "SuDungDichVu", "HoaDon", "DanhGia"};
+
+    private final Context context;
+    // true: sau mỗi lần ghi thì gửi dữ liệu lên máy chủ. CSDL kiểm thử để false nên không đụng máy chủ.
+    private final boolean dongBo;
+
     public DatabaseHelper(Context context) {
         super(context, TEN_CSDL, null, PHIEN_BAN);
+        this.context = context.getApplicationContext();
+        this.dongBo = true;
     }
 
     // Dùng cho kiểm thử: tạo CSDL tên khác để không đụng vào dữ liệu demo.
     public DatabaseHelper(Context context, String tenCsdl) {
         super(context, tenCsdl, null, PHIEN_BAN);
+        this.context = context.getApplicationContext();
+        this.dongBo = false;
+    }
+
+    // Gọi cuối mỗi hàm ghi dữ liệu: gửi bản mới lên máy chủ ở luồng nền.
+    private void baoThayDoi() {
+        if (dongBo) {
+            DongBoHelper.guiLenNen(context);
+        }
+    }
+
+    // Xuất toàn bộ 7 bảng thành JSON để gửi lên máy chủ: {"NguoiDung": [{...}, ...], "Phong": [...], ...}
+    public JSONObject xuatDuLieu() throws JSONException {
+        SQLiteDatabase db = getReadableDatabase();
+        JSONObject duLieu = new JSONObject();
+        for (String tenBang : CAC_BANG) {
+            JSONArray cacDong = new JSONArray();
+            Cursor cursor = db.rawQuery("SELECT * FROM " + tenBang, null);
+            while (cursor.moveToNext()) {
+                JSONObject dong = new JSONObject();
+                for (int i = 0; i < cursor.getColumnCount(); i++) {
+                    int kieu = cursor.getType(i);
+                    if (kieu == Cursor.FIELD_TYPE_NULL) {
+                        dong.put(cursor.getColumnName(i), JSONObject.NULL);
+                    } else if (kieu == Cursor.FIELD_TYPE_INTEGER) {
+                        dong.put(cursor.getColumnName(i), cursor.getLong(i));
+                    } else {
+                        dong.put(cursor.getColumnName(i), cursor.getString(i));
+                    }
+                }
+                cacDong.put(dong);
+            }
+            cursor.close();
+            duLieu.put(tenBang, cacDong);
+        }
+        return duLieu;
+    }
+
+    // Thay toàn bộ dữ liệu trên máy bằng dữ liệu tải từ máy chủ, trong một giao tác:
+    // lỗi giữa chừng thì giữ nguyên dữ liệu cũ. Giữ nguyên mã (khóa chính) để các khóa ngoại vẫn khớp.
+    public void nhapDuLieu(JSONObject duLieu) throws JSONException {
+        SQLiteDatabase db = getWritableDatabase();
+        db.beginTransaction();
+        try {
+            for (int i = CAC_BANG.length - 1; i >= 0; i--) {
+                db.delete(CAC_BANG[i], null, null);
+            }
+            for (String tenBang : CAC_BANG) {
+                JSONArray cacDong = duLieu.optJSONArray(tenBang);
+                if (cacDong == null) {
+                    continue;
+                }
+                for (int i = 0; i < cacDong.length(); i++) {
+                    JSONObject dong = cacDong.getJSONObject(i);
+                    ContentValues values = new ContentValues();
+                    JSONArray cacCot = dong.names();
+                    for (int j = 0; cacCot != null && j < cacCot.length(); j++) {
+                        String tenCot = cacCot.getString(j);
+                        Object giaTri = dong.get(tenCot);
+                        if (giaTri == JSONObject.NULL) {
+                            values.putNull(tenCot);
+                        } else if (giaTri instanceof Number) {
+                            values.put(tenCot, ((Number) giaTri).longValue());
+                        } else {
+                            values.put(tenCot, giaTri.toString());
+                        }
+                    }
+                    db.insertOrThrow(tenBang, null, values);
+                }
+            }
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
     }
 
     // SQLite mặc định không kiểm tra khóa ngoại, phải bật mỗi lần mở CSDL.
@@ -297,6 +386,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         values.put("vaiTro", NguoiDung.KHACH_HANG);
         SQLiteDatabase db = getWritableDatabase();
         db.insert("NguoiDung", null, values);
+        baoThayDoi();
     }
 
     public ArrayList<Phong> layTatCaPhong() {
@@ -364,6 +454,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         ContentValues values = new ContentValues();
         values.put("trangThai", trangThaiMoi);
         db.update("Phong", values, "maPhong = ?", new String[]{String.valueOf(maPhong)});
+        baoThayDoi();
     }
 
     // QD01: kiểm tra ngày, sức chứa, rồi kiểm tra lại phòng trống ngay trước khi lưu
@@ -403,6 +494,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         values.put("tienHoan", 0);
         SQLiteDatabase db = getWritableDatabase();
         long maDonMoi = db.insert("DatPhong", null, values);
+        baoThayDoi();
         return (int) maDonMoi;
     }
 
@@ -462,6 +554,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             throw new LoiNghiepVu("Đơn không còn ở trạng thái Chờ xác nhận");
         }
         capNhatTrangThaiDon(getWritableDatabase(), maDatPhong, DatPhong.DA_XAC_NHAN);
+        baoThayDoi();
     }
 
     // Không thấy tiền cọc thì từ chối: đơn sang Đã hủy nên phòng trống lại cho khoảng ngày đó.
@@ -471,6 +564,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             throw new LoiNghiepVu("Đơn không còn ở trạng thái Chờ xác nhận");
         }
         capNhatTrangThaiDon(getWritableDatabase(), maDatPhong, DatPhong.DA_HUY);
+        baoThayDoi();
     }
 
     // QD02: tính tiền hoàn tại đúng lúc hủy, ghi vào cột tienHoan và trả về số tiền đó.
@@ -495,6 +589,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         values.put("tienHoan", tienHoan);
         SQLiteDatabase db = getWritableDatabase();
         db.update("DatPhong", values, "maDatPhong = ?", new String[]{String.valueOf(maDatPhong)});
+        baoThayDoi();
         return tienHoan;
     }
 
@@ -529,6 +624,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         } finally {
             db.endTransaction();
         }
+        baoThayDoi();
     }
 
     public ArrayList<DichVu> layDanhSachDichVu() {
@@ -575,6 +671,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         values.put("thoiGian", DinhDang.thoiGianHienTai());
         SQLiteDatabase db = getWritableDatabase();
         db.insert("SuDungDichVu", null, values);
+        baoThayDoi();
     }
 
     // QD04: xóa dòng ghi nhầm, chỉ khi đơn còn Đang ở (chưa lập hóa đơn).
@@ -595,6 +692,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             throw new LoiNghiepVu("Đơn đã trả phòng, không xóa được dịch vụ");
         }
         db.delete("SuDungDichVu", "maSuDung = ?", new String[]{String.valueOf(maSuDung)});
+        baoThayDoi();
     }
 
     public ArrayList<SuDungDichVu> layDichVuCuaDon(int maDatPhong) {
@@ -682,6 +780,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         } finally {
             db.endTransaction();
         }
+        baoThayDoi();
         return hoaDon;
     }
 
@@ -733,6 +832,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         values.put("ngayDanhGia", LocalDate.now().toString());
         SQLiteDatabase db = getWritableDatabase();
         db.insert("DanhGia", null, values);
+        baoThayDoi();
     }
 
     public int demSoDanhGia() {

@@ -4,14 +4,15 @@
 
 App có ba vai trò: **Khách hàng** đặt phòng, **Nhân viên** vận hành (xác nhận đơn, nhận phòng, dịch vụ, trả phòng), **Quản lý** xem thống kê doanh thu và đánh giá của khách.
 
-App không có máy chủ: dữ liệu nằm trong SQLite trên điện thoại. Các chức năng chính (đặt phòng, nhận phòng, dịch vụ, trả phòng, thu tiền mặt hoặc chuyển khoản, nhân viên xác nhận cọc, thống kê) chạy không cần mạng. Chỉ thanh toán qua payOS và trợ lý ảo cần Internet và khóa API. Khi demo, ba vai trò dùng chung một máy: đăng xuất rồi đăng nhập tài khoản khác để đổi vai trò.
+App làm việc trên SQLite trong điện thoại và đồng bộ toàn bộ dữ liệu với MySQL trên máy chủ XAMPP (thư mục `MayChu_XAMPP`). Nhờ vậy đăng nhập trên máy khác, hoặc gỡ app cài lại, vẫn thấy tài khoản, đơn, hóa đơn và đánh giá cũ. Không bật máy chủ thì app vẫn chạy bằng dữ liệu trên máy. Thanh toán qua payOS và trợ lý ảo cần Internet và khóa API.
 
 ## Công nghệ
 
 - Android Studio, Java 17, giao diện XML. Mỗi màn hình là một Activity và một file layout.
 - SQLite qua `SQLiteOpenHelper` (file `DatabaseHelper.java`).
 - Thư viện: chỉ `androidx.appcompat`. Biểu đồ doanh thu tự vẽ bằng `Canvas`, không dùng thư viện ngoài.
-- Gọi API (payOS, Gemini): `HttpURLConnection` và `org.json` có sẵn trong Android.
+- Gọi API (payOS, Gemini, máy chủ đồng bộ): `HttpURLConnection` và `org.json` có sẵn trong Android.
+- Máy chủ đồng bộ: XAMPP (Apache, PHP 8, MySQL/MariaDB), PHP dùng `mysqli` và prepared statement.
 - Kiểm thử: JUnit 4, AndroidX Test.
 - Cấu hình: Android Gradle Plugin 8.7.3, Gradle 8.14.3, `minSdk 26` (Android 8.0), `compileSdk` và `targetSdk 34`.
 
@@ -30,6 +31,7 @@ App không có máy chủ: dữ liệu nằm trong SQLite trên điện thoại.
 | UC08     | Xem đánh giá: điểm trung bình, số lượt theo mức sao, toàn bộ nhận xét                  | Quản lý          | M12      |
 | Tích hợp | Trả tiền cọc và tiền trả phòng bằng mã QR payOS                                        | Khách, Nhân viên | M09      |
 | Tích hợp | Trợ lý ảo Gemini có RAG                                                                | Khách            | M10      |
+| Tích hợp | Đồng bộ dữ liệu với MySQL (XAMPP): tải về khi đăng nhập và về Trang chủ, gửi lên sau mỗi lần ghi | Tất cả | M01, M02 |
 
 12 màn hình:
 
@@ -60,12 +62,15 @@ app/src/main/java/com/gocnho/homestay/
   database/   DatabaseHelper: tạo 7 bảng, nạp dữ liệu mẫu, nâng phiên bản CSDL, các hàm đọc và ghi
   utils/      SessionManager (phiên đăng nhập, vai trò), DinhDang (tiền, ngày), LoiNghiepVu (lỗi vi phạm quy định),
               HttpHelper (gửi yêu cầu HTTP), PayOSHelper (gọi payOS), GeminiHelper (gọi Gemini),
-              TroLyRAG (tìm đoạn tài liệu liên quan cho trợ lý ảo)
+              TroLyRAG (tìm đoạn tài liệu liên quan cho trợ lý ảo),
+              DongBoHelper (gửi và tải dữ liệu với máy chủ XAMPP)
   view/       BieuDoCot: biểu đồ cột doanh thu tự vẽ bằng Canvas
 app/src/main/assets/kien_thuc_homestay.txt   tài liệu kiến thức cho trợ lý ảo (14 đoạn)
 app/src/main/res/layout/   giao diện XML
 app/src/test/              kiểm thử quy định và phần tích hợp (chạy trên máy tính)
 app/src/androidTest/       kiểm thử DatabaseHelper trên máy ảo
+MayChu_XAMPP/homestay.sql          tạo CSDL homestay trên MySQL (7 bảng + bảng DongBo)
+MayChu_XAMPP/homestay_api/         3 file PHP: ket_noi.php, tai_ve.php (GET), gui_len.php (POST)
 ```
 
 Ba tầng: Activity nhận thao tác và hiển thị; các lớp model chứa công thức tính tiền và điều kiện của quy định; DatabaseHelper đọc và ghi SQLite. Activity không viết câu SQL. Vi phạm quy định thì DatabaseHelper ném `LoiNghiepVu` kèm câu tiếng Việt, màn hình hiện câu đó bằng Toast.
@@ -98,11 +103,12 @@ Phòng: P101 đến P103 Tiêu chuẩn (2 khách, 350.000 đ/đêm), P201 và P2
 ## Cách chạy
 
 1. Cài Android Studio bản Ladybug (2024.2) trở lên. Chọn **File > Open**, chọn thư mục `HomestayGocNho`, bấm **Trust Project**.
-2. Chờ Gradle Sync (lần đầu cần mạng). Nếu báo thiếu Android SDK Platform 34, bấm dòng gợi ý để cài.
-3. Tạo máy ảo trong Device Manager (Android 8.0 trở lên) hoặc cắm điện thoại Android, rồi bấm **Run**.
-4. Xuất file cài đặt: **Build > Generate App Bundles or APKs > Generate APKs** (bản cũ: **Build > Build Bundle(s) / APK(s) > Build APK(s)**), hoặc gõ `.\gradlew assembleDebug` trong Terminal. File ở `app/build/outputs/apk/debug/app-debug.apk`.
+2. Muốn dùng đồng bộ thì cài và bật máy chủ trước (mục **Máy chủ đồng bộ** bên dưới); không bật thì app vẫn chạy.
+3. Chờ Gradle Sync (lần đầu cần mạng). Nếu báo thiếu Android SDK Platform 34, bấm dòng gợi ý để cài.
+4. Tạo máy ảo trong Device Manager (Android 8.0 trở lên) hoặc cắm điện thoại Android, rồi bấm **Run**.
+5. Xuất file cài đặt: **Build > Generate App Bundles or APKs > Generate APKs** (bản cũ: **Build > Build Bundle(s) / APK(s) > Build APK(s)**), hoặc gõ `.\gradlew assembleDebug` trong Terminal. File ở `app/build/outputs/apk/debug/app-debug.apk`.
 
-Đưa dữ liệu về ban đầu: gỡ app rồi cài lại (hoặc **Wipe Data** máy ảo trong Device Manager). Xem dữ liệu trong bảng khi app đang chạy: **View > Tool Windows > App Inspection**, thẻ **Database Inspector**.
+Đưa dữ liệu về ban đầu: Import lại `homestay.sql` trên phpMyAdmin (xóa dữ liệu máy chủ), rồi gỡ app và cài lại (hoặc **Wipe Data** máy ảo trong Device Manager). Chỉ gỡ app mà không xóa máy chủ thì lần đăng nhập sau dữ liệu cũ sẽ được tải về lại. Xem dữ liệu trong bảng khi app đang chạy: **View > Tool Windows > App Inspection**, thẻ **Database Inspector**.
 
 ## Tích hợp thêm: payOS và trợ lý ảo Gemini
 
@@ -151,12 +157,69 @@ Gói miễn phí của Gemini giới hạn số câu mỗi phút: lỗi 429 thì
 - **M12 Đánh giá của khách:** điểm trung bình, số lượt theo từng mức từ 5 sao xuống 1 sao, toàn bộ nhận xét kèm tên khách, phòng, ngày đánh giá.
 - Quản lý chỉ xem, không sửa dữ liệu, và không vào được màn hình của khách hay nhân viên.
 
+## Máy chủ đồng bộ (XAMPP + MySQL)
+
+### Cài đặt
+
+1. Mở XAMPP Control Panel, bấm **Start** cho **Apache** và **MySQL**.
+2. Chép thư mục `MayChu_XAMPP/homestay_api` vào `C:\xampp\htdocs\`.
+3. Mở `http://localhost/phpmyadmin`, thẻ **Import**, chọn `MayChu_XAMPP/homestay.sql`, bấm **Import**. Có CSDL `homestay` với 8 bảng.
+4. Mở `http://localhost/homestay_api/tai_ve.php`: thấy `{"phienBan":0,"duLieu":{"NguoiDung":[],...}}` là máy chủ chạy đúng. MySQL có đặt mật khẩu root thì sửa `$MAT_KHAU` trong `ket_noi.php`.
+5. Địa chỉ máy chủ trong app:
+   - Máy ảo trên cùng máy tính: không cần làm gì, mặc định là `http://10.0.2.2/homestay_api` (10.0.2.2 là máy tính, nhìn từ máy ảo).
+   - Điện thoại thật: điện thoại và máy tính cùng Wi-Fi. Lấy IPv4 của máy tính bằng `ipconfig`, thêm vào `local.properties` dòng `MAY_CHU_URL=http://192.168.1.5/homestay_api` (thay IP), Sync Gradle rồi cài lại app. Không vào được thì cho Apache qua Windows Firewall.
+   - Tắt đồng bộ: ghi `MAY_CHU_URL=` (để trống); app chạy hoàn toàn trên SQLite.
+
+### Cách hoạt động
+
+- **Gửi lên:** 11 hàm ghi của `DatabaseHelper` (đăng ký, đặt phòng, xác nhận, từ chối, hủy, nhận phòng, ghi và xóa dịch vụ, thanh toán, đánh giá, dọn phòng xong) gọi `baoThayDoi()`. `DongBoHelper` xuất cả 7 bảng thành JSON và gửi lên `gui_len.php` ở luồng nền.
+- **Tải về:** khi đăng nhập, đăng ký và mỗi lần về Trang chủ, app gọi `tai_ve.php`. Phiên bản máy chủ khác phiên bản trên máy thì `nhapDuLieu()` thay 7 bảng trong một giao tác, giữ nguyên mã khóa chính.
+- **Chống ghi đè:** bảng `DongBo` giữ số phiên bản, tăng 1 sau mỗi lần gửi. App gửi kèm phiên bản nó đã tải; máy khác đã gửi trước thì máy chủ trả HTTP 409 và app báo "Máy khác vừa cập nhật dữ liệu...".
+- **Mất kết nối:** app báo và vẫn dùng dữ liệu trên máy; thay đổi chưa gửi được sẽ gửi ở lần tải sau.
+- **Lần đầu:** máy chủ trống thì app đưa dữ liệu mẫu trên máy lên làm bản đầu tiên.
+
 ## Kiểm thử
 
-1. **QuyDinhTest** (không cần máy ảo): chuột phải `app/src/test/.../QuyDinhTest.java`, chọn Run. 9 kiểm thử: tiền cọc, kiểm tra ngày, hủy và tiền hoàn đúng mốc 24 giờ, nhận phòng, dịch vụ, tổng hóa đơn không âm, đánh giá, định dạng tiền và ngày.
-2. **TichHopTest** (không cần máy ảo, mạng hay khóa): 8 kiểm thử: chữ ký HMAC-SHA256 gửi payOS so với mẫu chuẩn, bỏ dấu, tách từ khóa, tìm đúng đoạn tài liệu, tin nhắn gửi Gemini đủ ba phần.
-3. **KichBanDemoTest** (cần máy ảo đang chạy): chuột phải `app/src/androidTest/.../KichBanDemoTest.java`, chọn Run. 12 kiểm thử với SQLite thật: trọn kịch bản demo, đặt trùng ngày, từ chối đơn, hủy, nhận phòng sai điều kiện, dịch vụ giữ giá cũ, lỗi giữa giao tác thì không lưu gì, đánh giá. Dùng file CSDL riêng nên không ảnh hưởng dữ liệu demo.
-4. **Kịch bản bằng tay:**
+### Danh sách
+
+| File | Nơi chạy | Số ca | Nội dung |
+| ---- | -------- | ----- | -------- |
+| `app/src/test/.../QuyDinhTest.java` | Máy tính (JVM), không cần máy ảo | 9 | Tiền phòng và cọc, kiểm tra ngày, chỉ hủy khi chưa nhận phòng, tiền hoàn theo mốc 24 giờ, điều kiện nhận phòng, thành tiền dịch vụ, tổng hóa đơn, đánh giá, định dạng tiền và ngày |
+| `app/src/test/.../TichHopTest.java` | Máy tính (JVM), không cần mạng hay khóa | 8 | Chuỗi cần ký và chữ ký HMAC-SHA256 của payOS so với mẫu chuẩn, bỏ dấu, tách từ khóa, tìm đúng đoạn tài liệu (cả trên tài liệu thật), tin nhắn gửi Gemini đủ ba phần |
+| `app/src/androidTest/.../KichBanDemoTest.java` | Máy ảo hoặc điện thoại đang kết nối | 12 | SQLite thật: dữ liệu mẫu và đăng nhập, đăng ký, trọn kịch bản demo, đặt trùng ngày, từ chối đơn, hủy, nhận phòng sai điều kiện, dịch vụ giữ giá cũ, thanh toán có đền bù, lỗi giữa giao tác thì không lưu gì, đánh giá, dữ liệu còn sau khi đóng mở lại |
+
+Tổng 29 ca. `KichBanDemoTest` dùng file CSDL riêng và tắt đồng bộ, nên không đụng dữ liệu demo, không cần bật XAMPP.
+
+### Cách 1: chạy trong Android Studio
+
+1. **Hai file chạy trên máy tính:** trong cây thư mục, chuột phải `app/src/test/java` (thư mục có nhãn **test**), chọn **Run 'Tests in 'java''** (tên có thể khác theo phiên bản, ví dụ **Run 'All Tests'**). Hoặc chuột phải từng file, chọn **Run**.
+2. **File chạy trên máy ảo:** bật máy ảo trước (Device Manager, bấm ▶), chọn máy ảo đó ở ô thiết bị trên thanh công cụ. Chuột phải `app/src/androidTest/java` (nhãn **androidTest**), chọn **Run 'All Tests'**, hoặc chuột phải `KichBanDemoTest.java`, chọn **Run**.
+3. **Xem kết quả:** cửa sổ **Run** ở dưới hiện cây kiểm thử, dấu xanh là đạt, đỏ là lỗi; dòng trên cùng ghi dạng `Tests passed: 9 of 9 tests`. Bấm một ca lỗi để xem dòng `expected ... but was ...`.
+4. **Lấy kết quả ra file:** trong cửa sổ Run, bấm biểu tượng **Export Test Results** (mũi tên ra khỏi hộp, ở thanh bên trái hoặc trong menu ⋮), chọn **HTML** hoặc **XML**, chọn nơi lưu. Mở file HTML bằng trình duyệt để chụp đưa vào báo cáo.
+
+### Cách 2: chạy bằng Gradle trong Terminal (lấy báo cáo HTML đầy đủ)
+
+Mở **View > Tool Windows > Terminal** ở thư mục gốc dự án (Windows dùng `.\gradlew`, macOS/Linux dùng `./gradlew`):
+
+```
+.\gradlew cleanTestDebugUnitTest testDebugUnitTest
+.\gradlew connectedDebugAndroidTest
+```
+
+- Lệnh 1 chạy `QuyDinhTest` và `TichHopTest` (`cleanTestDebugUnitTest` bắt chạy lại, vì Gradle bỏ qua kiểm thử đã chạy nếu code không đổi).
+- Lệnh 2 chạy `KichBanDemoTest`: cần đúng một máy ảo hoặc điện thoại đang kết nối (kiểm tra bằng `adb devices`). Gradle tự cài app và app kiểm thử rồi chạy.
+- Cuối lệnh in `BUILD SUCCESSFUL` là tất cả đạt; có ca lỗi thì in `BUILD FAILED` kèm tên ca lỗi và đường dẫn báo cáo.
+
+Kết quả nằm ở:
+
+| Kiểm thử | Báo cáo HTML (mở `index.html` bằng trình duyệt) | File XML (từng ca, thời gian chạy) |
+| -------- | ------------------------------------------------ | ---------------------------------- |
+| QuyDinhTest, TichHopTest | `app/build/reports/tests/testDebugUnitTest/index.html` | `app/build/test-results/testDebugUnitTest/` |
+| KichBanDemoTest | `app/build/reports/androidTests/connected/debug/index.html` | `app/build/outputs/androidTest-results/connected/debug/` |
+
+Trang `index.html` cho số ca, số lỗi, tỉ lệ đạt và thời gian; bấm tên lớp để xem từng ca. Đây là hình nên chụp đưa vào báo cáo. Thư mục `build` không đẩy lên GitHub, nên muốn nộp kết quả thì chép hai thư mục báo cáo ra chỗ khác hoặc chụp màn hình.
+
+### Kịch bản bằng tay
 
 | Bước | Thao tác                                                                                   | Kết quả mong đợi                                   |
 | ---- | ------------------------------------------------------------------------------------------ | -------------------------------------------------- |
@@ -169,12 +232,16 @@ Gói miễn phí của Gemini giới hạn số câu mỗi phút: lỗi 429 thì
 | 7    | quanly mở Thống kê doanh thu, rồi Đánh giá của khách                                       | Doanh thu 900.000 đ, cột hôm nay 900k; thấy nhận xét |
 | 8    | khach02 đặt phòng nhận sau 7 ngày, nhanvien xác nhận, khach02 hủy                          | Hoàn 100% tiền cọc                                 |
 | 9    | Tắt app mở lại                                                                             | Dữ liệu vẫn còn                                    |
+| 10   | Bật XAMPP; đăng ký khách mới, đặt một phòng; mở phpMyAdmin                                 | Bảng NguoiDung, DatPhong có dòng mới; `DongBo.phienBan` tăng |
+| 11   | Gỡ app (hoặc Wipe Data), cài lại, đăng nhập khách vừa tạo                                  | Đăng nhập được, thấy đơn cũ                        |
+| 12   | Tắt Apache rồi đăng nhập                                                                   | Báo không kết nối được máy chủ, vẫn vào bằng dữ liệu trên máy |
 
-Chưa có kiểm thử tự động cho M11 và M12; hai màn hình này được kiểm tra bằng bước 7.
+Chưa có kiểm thử tự động cho M11, M12 và phần đồng bộ máy chủ; các phần này được kiểm tra bằng bước 7, 10, 11, 12.
 
 ## Hạn chế
 
-- Dữ liệu chỉ nằm trên một điện thoại; các vai trò phải dùng chung máy.
+- Đồng bộ gửi và tải cả 7 bảng mỗi lần: hợp với dữ liệu nhỏ của một homestay. Hai máy ghi cùng lúc thì máy gửi sau bị từ chối và phải làm lại thao tác; chưa đồng bộ thời gian thực.
+- API máy chủ chưa xác thực và chạy http, chỉ dùng trong mạng nội bộ để demo.
 - Mật khẩu lưu dạng chữ thường; khóa API nằm trong file APK vì app gọi thẳng payOS và Gemini. Chỉ chia sẻ APK cho người cần chấm và đổi khóa sau khi dùng xong.
 - Không nhận webhook từ payOS: nếu tắt hẳn app ngay sau khi chuyển tiền, nhân viên kiểm tra giao dịch trên my.payos.vn rồi xác nhận tay.
 - Trợ lý ảo tìm tài liệu theo từ khóa nên có thể bỏ sót câu hỏi dùng từ đồng nghĩa.
